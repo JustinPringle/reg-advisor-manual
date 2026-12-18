@@ -10,3 +10,13 @@
 .md-typeset img { border: 1px solid var(--md-default-fg-color--lightest); border-radius: 8px; }
 .md-typeset table:not([class]) { font-size: .75rem; }
 .doc-children { border-left: 1px solid var(--md-default-fg-color--lightest); padding-left: 1rem; }
+@media print {
+  /* The PDF: keep each chart and table row whole, and headings with what follows. */
+  .md-typeset div.mermaid { zoom: .47; break-inside: avoid; }
+  .md-typeset tr, .md-typeset img, .md-typeset .admonition { break-inside: avoid; }
+  .md-typeset h2, .md-typeset h3 { break-after: avoid; }
+  #print-site-page section.print-page.md-section > h1 { padding: 0 0 .5rem; margin: 0; height: auto; text-align: left; break-after: avoid; }
+  #print-site-page section.print-page.md-section > h1 + section.print-page { break-before: avoid; }
+  .md-typeset img { max-height: 8.5cm; width: auto; }
+  .md-typeset table:not([class]) th, .md-typeset table:not([class]) td { padding: .35em .9em; }
+}
