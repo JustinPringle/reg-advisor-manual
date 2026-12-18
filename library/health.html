@@ -1924,6 +1924,13 @@ nor damns a module's pass rate.</p>
         <p>Inclusive semester count from intake to completion. Intake 2021 S1 to
 completion 2024 S2 is eight semesters -- the regulation length of a 4-year
 degree, and the shape of the coordinator's own example.</p>
+<p><strong>Formula.</strong></p>
+<div class="arithmatex">\[E = 2\,(y_1 - y_0) + (s_1 - s_0) + 1\]</div>
+<ul>
+<li><span class="arithmatex">\(y_0\)</span>, <span class="arithmatex">\(s_0\)</span>: year and semester of the first result</li>
+<li><span class="arithmatex">\(y_1\)</span>, <span class="arithmatex">\(s_1\)</span>: year and semester of completion</li>
+</ul>
+<p>Example: 2021 S1 to 2024 S2 is <span class="arithmatex">\(2 \times 3 + 1 + 1 = 8\)</span> semesters.</p>
 
 
     </div>
@@ -1944,6 +1951,7 @@ degree, and the shape of the coordinator's own example.</p>
     <div class="doc doc-contents ">
 
         <p>A total order on academic periods: 2024 S1 &lt; 2024 S2 &lt; 2025 S1.</p>
+<p><strong>Formula.</strong> <span class="arithmatex">\(2 \times year + (semester - 1)\)</span></p>
 
 
     </div>
@@ -2037,6 +2045,47 @@ rate is of students who produced a settled result (pass or fail), never of
 everyone enrolled -- dividing by enrolment understates a module exactly the
 way scoring a missing mark as zero does. Completion rate carries the rest of
 the story, so the two are read together.</p>
+<p><strong>Formulas.</strong> Counts are of results, so a student who sat a module twice counts twice,
+except in the repeat rate.</p>
+<table>
+<thead>
+<tr>
+<th>Figure</th>
+<th>Formula</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pass rate</td>
+<td><span class="arithmatex">\(100\,P / (P + F)\)</span></td>
+</tr>
+<tr>
+<td>Fail rate</td>
+<td><span class="arithmatex">\(100\,F / (P + F)\)</span></td>
+</tr>
+<tr>
+<td>Completion rate</td>
+<td><span class="arithmatex">\(100\,(P + F) / N\)</span></td>
+</tr>
+<tr>
+<td>Mean</td>
+<td>sum of the marks / number of marks</td>
+</tr>
+<tr>
+<td>Repeat rate</td>
+<td><span class="arithmatex">\(100 \times\)</span> students with more than one result / students</td>
+</tr>
+</tbody>
+</table>
+<p>The gatekeeper score:</p>
+<div class="arithmatex">\[score = \frac{fail\ rate}{100} \times F \times (1 + B)\]</div>
+<ul>
+<li><span class="arithmatex">\(P\)</span>, <span class="arithmatex">\(F\)</span>: results that were passes and fails</li>
+<li><span class="arithmatex">\(N\)</span>: all results counted, including those still to come</li>
+<li><span class="arithmatex">\(B\)</span>: later modules that depend on this one (<code>regadvisor_engine.blocking_factor</code>)</li>
+</ul>
+<p>Example: 40 fails in 100 results, with 3 modules depending on it, gives
+<span class="arithmatex">\(0.40 \times 40 \times 4 = 64\)</span>.</p>
 
 
     </div>
@@ -2059,6 +2108,7 @@ the story, so the two are read together.</p>
         <p>The ranked bottlenecks: modules that clear the enrolment floor, worst
 gatekeeper score first. These are the modules to look at, not the tiny-n
 modules a raw fail-rate sort would float to the top.</p>
+<p><strong>Formula.</strong> A module is ranked when <span class="arithmatex">\(P + F \ge min\_enrol\)</span> (10 by default).</p>
 
 
     </div>
@@ -2103,6 +2153,16 @@ follows each through every block of its life. Time-to-degree and the finish
 totals are activity-scoped instead -- they count degrees completed inside the
 window. <code>cy</code> is always the real latest year, so a shown cohort's trajectory is
 never cut short at the window edge.</p>
+<p><strong>Formulas.</strong> For each intake of <span class="arithmatex">\(n\)</span> students:</p>
+<div class="arithmatex">\[completion\ rate = \frac{100 \times finished}{n} \qquad left = n - finished - active - suspended\]</div>
+<p>Years over the normal length, which picks the throughput column (0 or less is on time):</p>
+<div class="arithmatex">\[over = \left\lceil \frac{E - 2Y}{2} \right\rceil\]</div>
+<ul>
+<li><span class="arithmatex">\(E\)</span>: semesters from first result to completion (<code>_elapsed_semesters</code>)</li>
+<li><span class="arithmatex">\(Y\)</span>: the normal length of the degree in years</li>
+</ul>
+<p>The median time to degree is the middle value of <span class="arithmatex">\(E\)</span>. With an even number of finishers it
+is the higher of the middle two, not their average.</p>
 
 
     </div>
@@ -2252,6 +2312,10 @@ report, whose windows run e.g. 2026 S2 -&gt; 2029 S1.</p>
     
     
       <script src="../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+        <script src="../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
       
     
   </body>

@@ -2591,6 +2591,15 @@ plus year_of_study / semesters_registered carried from the rows.</p>
 failed attempt is indexed; a module whose result a person must read is
 listed under <code>review</code>. Everything keys on the core code so re-sits collapse
 (best wins).</p>
+<p><strong>Formulas.</strong> The average mark (WAM), weighted by credits, over passed modules:</p>
+<div class="arithmatex">\[WAM = \frac{\sum_{m\ passed} c_m \, g_m}{\sum_{m\ passed} c_m}\]</div>
+<ul>
+<li><span class="arithmatex">\(c_m\)</span>: credits of module <span class="arithmatex">\(m\)</span></li>
+<li><span class="arithmatex">\(g_m\)</span>: its best mark</li>
+</ul>
+<p>Modules with no mark or no credits are left out, and the WAM is 0 when none remain.
+This is <code>gpa_passed</code>. <code>gpa</code> is the same sum over every module, passed or failed.
+Credits passed is <span class="arithmatex">\(\sum c_m\)</span> over the modules the student actually passed.</p>
 
 
     </div>
@@ -2712,6 +2721,8 @@ Returns {met, soft, label, missing:[code]}.</p>
 closes it. An AND sums its unmet parts. This is the honest 'distance to
 eligible', unlike the raw leaf count (which over-counts an OR) or the
 top-level term count (which under-counts an AND-wrapped list).</p>
+<p><strong>Formula.</strong> For an unmet term <span class="arithmatex">\(t\)</span>, with <span class="arithmatex">\(u = 0\)</span> once a term is met:</p>
+<div class="arithmatex">\[u(t) = \begin{cases} \sum_i u(t_i) &amp; \text{all of } t_1, t_2, \dots \\ 1 &amp; \text{any one of } t_1, t_2, \dots \\ \max(1,\ k - met) &amp; \text{at least } k \text{ of } t_1, t_2, \dots \\ 1 &amp; \text{a single requirement} \end{cases}\]</div>
 
 
     </div>
@@ -2736,6 +2747,8 @@ sat the module and scored above <code>floor</code>. A prereq never attempted, or
 at or below the floor, is not carry-eligible. An OR is closed by any one
 near-miss option; an AND needs every part to qualify; structural terms
 (year, credits, review) are never a mark carry.</p>
+<p><strong>Formula.</strong> For one module, <span class="arithmatex">\(g &gt; floor\)</span>, where <span class="arithmatex">\(g\)</span> is the best mark in the missed
+prerequisite. With the usual floor of 45, a mark of 45 is not enough.</p>
 
 
     </div>
@@ -2851,6 +2864,11 @@ person. Taking the lowest level first also means a module dropped for a
 clash never knocks out a third one it alone would have collided with.
 -&gt; {keep:[code], drop:[{code, with:[code], block, periods:[p]}],
     ties:[{codes:[a, b], block, periods:[p]}]}</p>
+<p><strong>Formula.</strong> Modules <span class="arithmatex">\(a\)</span> and <span class="arithmatex">\(b\)</span> clash when they share a period:</p>
+<div class="arithmatex">\[P_a \cap P_b \ne \varnothing\]</div>
+<ul>
+<li><span class="arithmatex">\(P_a\)</span>: the set of periods module <span class="arithmatex">\(a\)</span> meets in, such as {Mon2, Wed3}</li>
+</ul>
 
 
     </div>
@@ -2964,6 +2982,8 @@ semester being assessed. A module with no supplementary exam (GR22:
 continuously assessed, listed in special_exam.no_supplementary) has no
 later sitting.
 -&gt; {completes, registered:[code], later_sitting:[{code, mark}], blocked:[code]}</p>
+<p><strong>Formula.</strong> A later sitting is possible when <span class="arithmatex">\(lo \le g \le hi\)</span>, where <span class="arithmatex">\(g\)</span> is the best
+mark in the module and <span class="arithmatex">\([lo, hi]\)</span> is <code>special_exam.band</code> (40 to 49 by default).</p>
 
 
     </div>
@@ -3029,6 +3049,15 @@ degree within two semesters (completion.finishes_in_two_semesters) may take
 a module with its outstanding prerequisite when that runs in the same or an
 earlier semester: can_register, with <code>coreq</code> (the reason) and <code>coreq_with</code>
 (D-ERS-27). Without it, or for anyone else, nothing changes.</p>
+<p><strong>Formula.</strong> A module whose prerequisites are not met is a possible concession when all
+three hold:</p>
+<div class="arithmatex">\[WAM \ge 55 \qquad u \le 1 \qquad g &gt; 45\]</div>
+<ul>
+<li><span class="arithmatex">\(WAM\)</span>: average mark over passed modules (<code>index_transcript</code>)</li>
+<li><span class="arithmatex">\(u\)</span>: requirements still unmet (<code>unmet_count</code>)</li>
+<li><span class="arithmatex">\(g\)</span>: best mark in the missed prerequisite (<code>carry_ok</code>)</li>
+</ul>
+<p>The numbers are the defaults. The programme file can change them (<code>rules.concession</code>).</p>
 
 
     </div>
@@ -3091,6 +3120,9 @@ of the same or an earlier semester alongside it meets them all; else [].</p>
 
         <p>Heileman blocking factor: downstream courses that transitively require
 each course. High = failing it stalls many.</p>
+<p><strong>Formula.</strong></p>
+<div class="arithmatex">\[B(m) = \text{number of modules that need } m \text{, directly or through a chain}\]</div>
+<p>Example: if B needs A, and C needs B, then <span class="arithmatex">\(B(A) = 2\)</span>.</p>
 
 
     </div>
@@ -3113,6 +3145,18 @@ each course. High = failing it stalls many.</p>
         <p>0-100 recommendation score for waiving a blocked course: GPA-led,
 rewarded by overall pass-rate, penalised by missing prereqs and re-sits.
 -&gt; {gpa, pass_rate, credits_passed, attempts, missing, score, recommendation}.</p>
+<p><strong>Formula.</strong></p>
+<div class="arithmatex">\[score = 0.6 \times WAM + 0.4 \times R - 12 \times k - 5 \times \max(0,\ a - 1)\]</div>
+<p>rounded, and kept between 0 and 100.</p>
+<ul>
+<li><span class="arithmatex">\(WAM\)</span>: average mark over passed modules (<code>index_transcript</code>)</li>
+<li><span class="arithmatex">\(R\)</span>: modules passed, as a percentage of modules attempted. A module credited through an
+  equivalent counts as passed but not as attempted, so <span class="arithmatex">\(R\)</span> can be more than 100</li>
+<li><span class="arithmatex">\(k\)</span>: missing prerequisites. Every option of an unmet "any of" counts</li>
+<li><span class="arithmatex">\(a\)</span>: times the student has attempted this module</li>
+</ul>
+<p>70 or more is <code>strong</code>, 50 to 69 is <code>weak</code>, and below 50 is <code>against</code>.
+Example: <span class="arithmatex">\(WAM = 60\)</span>, <span class="arithmatex">\(R = 90\)</span>, <span class="arithmatex">\(k = 1\)</span>, <span class="arithmatex">\(a = 1\)</span> gives <span class="arithmatex">\(36 + 36 - 12 - 0 = 60\)</span>, <code>weak</code>.</p>
 
 
     </div>
@@ -3161,6 +3205,13 @@ registers nothing without a person. None = uncapped.</p>
 registered) rules.load.max_credits_first_two_semesters, whatever the
 colour; after that rules.load.max_credits by standing (blue reads as
 green). Probation stays stricter. A programme without the keys is uncapped.</p>
+<p><strong>Formula.</strong> The first line that applies:</p>
+<div class="arithmatex">\[cap = \begin{cases} 0 &amp; \text{excluded} \\ T &amp; \text{red, or standing not decided} \\ F &amp; \text{fewer than 2 semesters done} \\ K_{standing} &amp; \text{otherwise} \end{cases}\]</div>
+<ul>
+<li><span class="arithmatex">\(T\)</span>: <code>rules.ers.probation_target</code> (56)</li>
+<li><span class="arithmatex">\(F\)</span>: <code>rules.load.max_credits_first_two_semesters</code></li>
+<li><span class="arithmatex">\(K_{standing}\)</span>: <code>rules.load.max_credits</code> for green or orange</li>
+</ul>
 
 
     </div>
@@ -3193,6 +3244,8 @@ green). Probation stays stricter. A programme without the keys is uncapped.</p>
 the minimum but the degree completes -- needs the coordinator's signature),
 "short" (does not meet probation; registration proceeds and the term
 decision falls out at the end of the semester).</p>
+<p><strong>Formula.</strong> The minimum is met when <span class="arithmatex">\(registered \ge T\)</span>, with <span class="arithmatex">\(T\)</span> the probation number
+(56 credits by default).</p>
 
 
     </div>
@@ -3340,6 +3393,12 @@ Everything else fails safe toward a human.</p>
 <p><code>registered</code> is what the student is already registered for; a request is
 checked for clashes against it as well as against the other requests.
 <code>exempt</code> as advise_student (D-HB-2), so rule (d) never names an exempted module.</p>
+<p><strong>Formula.</strong> The load is over the limit when</p>
+<div class="arithmatex">\[\sum_{m\ \in\ requested\ \cup\ registered} c_m &gt; cap\]</div>
+<ul>
+<li><span class="arithmatex">\(c_m\)</span>: credits of module <span class="arithmatex">\(m\)</span>, each counted once</li>
+<li><span class="arithmatex">\(cap\)</span>: <code>regadvisor_engine.credit_cap</code></li>
+</ul>
 
 
     </div>
@@ -3514,8 +3573,10 @@ Outputs data/admin_worklist.csv and data/academic_queue.csv.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Return the mark if the student carried this exact prereq at 40-49
+        <p>Return the mark if the student carried this exact prereq inside <code>band</code>
 (attempted, sub-minimum), else None (un-attempted or hard fail).</p>
+<p><strong>Formula.</strong> <span class="arithmatex">\(lo \le g \le hi\)</span>, where <span class="arithmatex">\(g\)</span> is the best mark in the failed prerequisite and
+<span class="arithmatex">\([lo, hi]\)</span> is <code>band</code>.</p>
 
 
     </div>
@@ -3538,6 +3599,13 @@ Outputs data/admin_worklist.csv and data/academic_queue.csv.</p>
     <div class="doc doc-contents ">
 
         <p>Decide whether one concession line auto-clears. Returns (ok, reason).</p>
+<p><strong>Formula.</strong> Besides the standing and the credit limit, all three must hold:</p>
+<div class="arithmatex">\[missing = 1 \qquad 46 \le g \le 49 \qquad WAM \ge 55\]</div>
+<ul>
+<li><span class="arithmatex">\(g\)</span>: best mark in the missing prerequisite (<code>carry_mark</code>)</li>
+<li><span class="arithmatex">\(WAM\)</span>: average mark over passed modules</li>
+</ul>
+<p>The numbers are the defaults. The programme file can change them (<code>rules.autoclear</code>).</p>
 
 
     </div>
@@ -3598,6 +3666,7 @@ a new student, so auto-clear is off and every concession goes to a person.</p>
         <p><code>standing_of(sn)</code> / <code>registered_of(sn)</code>: the student's standing and
 current registration, from the same source as the student page. Without a
 standing, auto-clear is off for that student.</p>
+<p><strong>Formula.</strong> <span class="arithmatex">\(\text{hands off} = 100 \times \text{lines to admin} / \text{all lines}\)</span>, in percent.</p>
 
 
     </div>
@@ -3866,6 +3935,10 @@ also saves the list in <code>data/</code>, because it holds student data.</p>
     
     
       <script src="../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+        <script src="../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
       
     
   </body>

@@ -2696,6 +2696,12 @@ modules (MATH160/161, PHYS160/163), where ITS records 32 against 16 degree
 credits. catalogue_overrides declares that; this audit proves the 16 is
 right by showing the degree credits still sum to 576 and still track the
 normal-load table.</p>
+<p><strong>Formula.</strong> After <span class="arithmatex">\(n\)</span> semesters, the modules' credits should equal the table's normal load:</p>
+<div class="arithmatex">\[\sum_{i=1}^{n} credits_i = N(n)\]</div>
+<ul>
+<li><span class="arithmatex">\(credits_i\)</span>: degree credits of the modules in semester <span class="arithmatex">\(i\)</span>, one per choice group</li>
+<li><span class="arithmatex">\(N(n)\)</span>: normal credits to date, from the <code>progression</code> table</li>
+</ul>
 
 
     </div>
@@ -2817,6 +2823,10 @@ and <code>--credits</code> runs the credit audit instead. Returns the exit code.
     
     
       <script src="../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+        <script src="../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
       
     
   </body>

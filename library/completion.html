@@ -2349,6 +2349,12 @@ an elective (topping up in a later year) is dated by that elective, not by
 their last prescribed pass. The elective side accrues passes in period order
 and stops at the first period the whole rule holds. Vac-work (or any excluded
 code) is left out, so a DGOR student's academic completion period reports.</p>
+<p><strong>Formula.</strong></p>
+<div class="arithmatex">\[completed = \max\left(\max_{m\ prescribed} first(m),\ E\right)\]</div>
+<ul>
+<li><span class="arithmatex">\(first(m)\)</span>: the first period in which module <span class="arithmatex">\(m\)</span> was passed</li>
+<li><span class="arithmatex">\(E\)</span>: the first period in which the elective rule was met</li>
+</ul>
 
 
     </div>
@@ -2453,6 +2459,11 @@ credits, school) is tested.</p>
         <p>Check electives against the rule. -&gt; (ok, human note).</p>
 <p>Each <code>required</code> spec reserves matching electives; the remaining electives
 must then total at least <code>min_other_credits</code>.</p>
+<p><strong>Formula.</strong> After setting aside the required electives, the others must satisfy</p>
+<div class="arithmatex">\[\sum_{e\ other} c_e \ge min\_other\_credits\]</div>
+<ul>
+<li><span class="arithmatex">\(c_e\)</span>: credits of elective <span class="arithmatex">\(e\)</span> (the default minimum is 24)</li>
+</ul>
 
 
     </div>
@@ -2515,6 +2526,11 @@ module (EDSJ1CS) not yet passed.</p>
     <div class="doc doc-contents ">
 
         <p>Return one student's completion picture: DC, DGOR, SHORT, REVIEW or None.</p>
+<p><strong>Formula.</strong> Once every prescribed module is passed, the degree's credits are</p>
+<div class="arithmatex">\[total = \sum_{m\ prescribed} c_m + \sum_{e\ electives\ passed} c_e \ \ge\ total\_credits\]</div>
+<ul>
+<li><span class="arithmatex">\(total\_credits\)</span>: what the degree needs, from the programme file (576 for Civil)</li>
+</ul>
 
 
     </div>
@@ -2539,6 +2555,8 @@ to the judged semester; <code>registered_later</code> the modules registered in 
 block of the same calendar year. Each prescribed academic module still to pass
 is registered later (being taken now), special-exam eligible (failed with a
 best mark inside <code>band</code>, e.g. 45-49), or neither -- which blocks RAFC.</p>
+<p><strong>Formula.</strong> A failed module is special-exam eligible when <span class="arithmatex">\(lo \le g \le hi\)</span>, where <span class="arithmatex">\(g\)</span> is
+its best mark and <span class="arithmatex">\([lo, hi]\)</span> is <code>band</code>.</p>
 
 
     </div>
@@ -2568,6 +2586,13 @@ prerequisite runs in <code>sem</code> or in the module's own semester (taken at 
 time, D-ERS-27). A module in <code>taken</code> (registered in <code>sem</code> and given a result)
 waits on nothing: the student was let in (D-ERS-45). An unknown load or
 semester answers no.</p>
+<p><strong>Formula.</strong> Both must hold, and no module may be left waiting on a prerequisite:</p>
+<div class="arithmatex">\[\sum_{m\ now} c_m \le L \qquad \sum_{m\ later} c_m \le L\]</div>
+<ul>
+<li><span class="arithmatex">\(now\)</span>: outstanding prescribed modules offered in semester <code>sem</code></li>
+<li><span class="arithmatex">\(later\)</span>: the other outstanding prescribed modules</li>
+<li><span class="arithmatex">\(L\)</span>: one semester's normal load</li>
+</ul>
 
 
     </div>
@@ -2597,6 +2622,12 @@ degree can be finished within two semesters (finishes_in_two_semesters).
 Otherwise the full target -- and so too when nothing prescribed is
 outstanding this semester: a target of 0 would be met by passing nothing
 (D-ERS-16, pending). <code>taken</code>: see finishes_in_two_semesters.</p>
+<p><strong>Formula.</strong></p>
+<div class="arithmatex">\[T = \begin{cases} K &amp; \text{if } 0 &lt; K &lt; target \text{ and the degree can finish in two semesters} \\ target &amp; \text{otherwise} \end{cases}\]</div>
+<ul>
+<li><span class="arithmatex">\(K\)</span>: prescribed credits still outstanding in modules offered this semester</li>
+<li><span class="arithmatex">\(target\)</span>: the full probation target (56)</li>
+</ul>
 
 
     </div>
@@ -2623,6 +2654,12 @@ results up to and including the first semester's supps.</p>
 <p>None (route silent) unless every module on record is a first-year
 semester-1 module of this rule file: an older curriculum or an advanced
 entrant is not the guide's first-year, and the engine does not guess.</p>
+<p><strong>Formula.</strong></p>
+<div class="arithmatex">\[O = \min\left(\sum_{m\ open} c_m,\ L\right)\]</div>
+<ul>
+<li><span class="arithmatex">\(open\)</span>: first-year, second-semester modules the student may now register</li>
+<li><span class="arithmatex">\(L\)</span>: one semester's normal load</li>
+</ul>
 
 
     </div>
@@ -2651,6 +2688,11 @@ semester's modules are taken as passed. Not counted: electives, and modules
 needing a concession (shown, for a person).
 -&gt; {"year", "sem"} of the viable semester (None if neither), "credits" per
 semester tried, "concession" credits per semester.</p>
+<p><strong>Formula.</strong> A semester is viable when</p>
+<div class="arithmatex">\[\sum_{m\ open} c_m \ge need\]</div>
+<ul>
+<li><span class="arithmatex">\(open\)</span>: prescribed modules offered that semester with their prerequisites met</li>
+</ul>
 
 
     </div>
@@ -3174,6 +3216,10 @@ fill the empty rows in order, and the rest join the last row.</p>
     
     
       <script src="../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+        <script src="../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
       
     
   </body>

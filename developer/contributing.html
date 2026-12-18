@@ -946,6 +946,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#writing-a-formula" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Writing a formula
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1444,6 +1455,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#writing-a-formula" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Writing a formula
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1536,6 +1558,11 @@ python3 server.py --demo
 </ol>
 <p>Justin reviews each change and runs <code>scripts/backtest.py</code> on the real records, which
 measures agreement with the registrar. A lower score needs an explanation.</p>
+<h2 id="writing-a-formula">Writing a formula<a class="headerlink" href="#writing-a-formula" title="Permanent link">&para;</a></h2>
+<p>If a function calculates something, put the formula in its docstring. Write it between <code>$$</code>
+lines, say what each symbol means, and start the docstring with <code>r"""</code> so the backslashes
+survive. <code>concession_evidence</code> in <code>scripts/regadvisor_engine.py</code> is a good one to copy. When
+you change a calculation, change its formula too.</p>
 
 
 
@@ -1639,6 +1666,10 @@ measures agreement with the registrar. A lower score needs an explanation.</p>
     
     
       <script src="../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+        <script src="../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
       
     
   </body>

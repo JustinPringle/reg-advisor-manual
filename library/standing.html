@@ -2841,6 +2841,13 @@ programme (or institution) supplies its own cut points and passing codes.</p>
 
         <p>Below the progression floor. Uses the absolute min-progression credit for
 the student's semester when a table is authored; otherwise the ratio.</p>
+<p><strong>Formula.</strong> Below minimum progression when</p>
+<div class="arithmatex">\[C_{passed} &lt; M(n)\]</div>
+<ul>
+<li><span class="arithmatex">\(C_{passed}\)</span>: credits passed to date</li>
+<li><span class="arithmatex">\(M(n)\)</span>: minimum credits after <span class="arithmatex">\(n\)</span> semesters, from the programme's <code>progression</code> table</li>
+</ul>
+<p>With no table, the test is <span class="arithmatex">\(C_{passed} / C_{total} &lt; 48/72\)</span>.</p>
 
 
     </div>
@@ -2868,6 +2875,11 @@ because cumulative expectation caps at the degree total while the minimum
 keeps climbing. A blank there means "no further expectation", not "no
 expectation": the last stated line is carried forward, so a student in a
 fifth year is measured against a full degree rather than against nothing.</p>
+<p><strong>Formula.</strong> The row read for a student with <span class="arithmatex">\(n\)</span> semesters is</p>
+<div class="arithmatex">\[s = \min(\max(n, s_{first}), s_{last})\]</div>
+<ul>
+<li><span class="arithmatex">\(s_{first}\)</span>, <span class="arithmatex">\(s_{last}\)</span>: the first and last rows of the table</li>
+</ul>
 
 
     </div>
@@ -2895,6 +2907,13 @@ because cumulative expectation caps at the degree total -- the last step
 still applies. Falling back to it keeps a 5th-year student measured against
 a full load instead of against nothing. None only when the programme
 tabulates no normal load at all.</p>
+<p><strong>Formula.</strong></p>
+<div class="arithmatex">\[L(n) = N(n) - N(n-1), \qquad N(0) = 0\]</div>
+<ul>
+<li><span class="arithmatex">\(L(n)\)</span>: normal load of semester <span class="arithmatex">\(n\)</span></li>
+<li><span class="arithmatex">\(N(n)\)</span>: normal credits to date after <span class="arithmatex">\(n\)</span> semesters, from the <code>progression</code> table</li>
+</ul>
+<p>Example (Civil, semester 2): <span class="arithmatex">\(L = 144 - 72 = 72\)</span> credits.</p>
 
 
     </div>
@@ -3042,6 +3061,58 @@ history: {last_status, degree_complete} told by the caller. Only what was
 re-sit does not double-count credits -- a small, deliberate improvement on
 the source, which summed raw per-period. The current-semester figure uses
 the latest <em>main</em> period only.</p>
+<p><strong>Formulas.</strong> Each module counts once, on its best attempt. Only passes and failed
+attempts count. Supplementary results belong to the semester they supplement.</p>
+<p>Credits to date, and credits passed this semester:</p>
+<div class="arithmatex">\[C_{total} = \sum_{m} c_m \qquad C_{passed} = \sum_{m\ passed} c_m \qquad S_{passed} = \sum_{m\ passed\ this\ semester} c_m\]</div>
+<p>Average mark, used for blue. It is unknown when any module has no mark:</p>
+<div class="arithmatex">\[A = \frac{\sum_m c_m \, g_m}{C_{total}}\]</div>
+<p>The tests made with them:</p>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Formula</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Below minimum progression</td>
+<td><span class="arithmatex">\(C_{passed} &lt; M(n)\)</span></td>
+</tr>
+<tr>
+<td>Enough credits to date</td>
+<td><span class="arithmatex">\(C_{passed} \ge G(n)\)</span></td>
+</tr>
+<tr>
+<td>Enough credits this semester</td>
+<td><span class="arithmatex">\(S_{passed} \ge 0.70 \times L(n)\)</span></td>
+</tr>
+<tr>
+<td>Rehabilitated</td>
+<td>enough to date and enough this semester, and <span class="arithmatex">\(n \le 2Y\)</span></td>
+</tr>
+<tr>
+<td>Probation target met</td>
+<td><span class="arithmatex">\(S_{passed} \ge T\)</span></td>
+</tr>
+<tr>
+<td>Cannot reach the year-end minimum (RISU)</td>
+<td><span class="arithmatex">\(C_{passed} + O &lt; M(n+1)\)</span>, when <span class="arithmatex">\(n = 1\)</span></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><span class="arithmatex">\(c_m\)</span>, <span class="arithmatex">\(g_m\)</span>: credits and best mark of module <span class="arithmatex">\(m\)</span></li>
+<li><span class="arithmatex">\(n\)</span>: main semesters the student has sat</li>
+<li><span class="arithmatex">\(M(n)\)</span>, <span class="arithmatex">\(G(n)\)</span>: the minimum and the 75%-of-normal credits in the <code>progression</code> table</li>
+<li><span class="arithmatex">\(L(n)\)</span>: one semester's normal load (<code>normal_load_for</code>)</li>
+<li><span class="arithmatex">\(Y\)</span>: the normal length of the degree in years</li>
+<li><span class="arithmatex">\(T\)</span>: the probation target, 56 credits or the lower one from <code>completion.probation_target</code></li>
+<li><span class="arithmatex">\(O\)</span>: second-semester credits still open (<code>completion.semester2_open_credits</code>)</li>
+</ul>
+<p>The pass rates <span class="arithmatex">\(C_{passed}/C_{total}\)</span> and <span class="arithmatex">\(S_{passed}/S_{total}\)</span> are for display. They
+decide only when the programme has no <code>progression</code> table.</p>
 
 
     </div>
@@ -4301,6 +4372,12 @@ the ERS PDF leaves out of its credit totals. It changes nothing else.</p>
     <div class="doc doc-contents ">
 
         <p>Score the engine against every stated registrar standing.</p>
+<p><strong>Formulas.</strong></p>
+<div class="arithmatex">\[score = \frac{100 \times matches}{periods} \qquad score_{decided} = \frac{100 \times matches}{periods - review}\]</div>
+<ul>
+<li><span class="arithmatex">\(matches\)</span>: periods where the engine's standing equals the registrar's</li>
+<li><span class="arithmatex">\(review\)</span>: periods the engine sends to a person</li>
+</ul>
 
 
     </div>
@@ -4438,6 +4515,10 @@ disagree. <code>--misses</code> also writes the disagreements to a CSV, which ho
     
     
       <script src="../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+        <script src="../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
       
     
   </body>
